@@ -30,7 +30,7 @@
 ```text
 configs/          SFT 与 DPO 训练配置
 data/sample/      可离线运行的极小样例数据
-data/processed/   数据处理产物，默认不提交
+data/processed/   标准化后的训练、验证、测试数据
 kaggle/           Kaggle 训练入口与说明
 reports/          实验报告模板
 scripts/          数据准备、训练、DPO 构造、推理、评估和打包脚本
@@ -116,7 +116,7 @@ python kaggle/train_kaggle.py --profile p100 --max-samples 5000
 
 ## 输出产物
 
-训练和推理输出默认写入 `outputs/`，该目录不会提交到 Git。
+训练、推理和评估阶段的运行产物集中写入 `outputs/`，便于在本地或 Kaggle 环境中复现实验、对比结果，并与源码、配置和样例数据保持清晰边界。
 
 ```text
 outputs/sft_qwen25_3b_qlora      SFT adapter
@@ -157,6 +157,7 @@ outputs/kaggle_metrics.json      评估指标
 
 ## 版本控制说明
 
-- `data/processed/`、`outputs/`、`dist/`、模型权重、checkpoint、缓存文件和密钥文件均通过 `.gitignore` 排除。
+- 仓库聚焦维护源码、配置、文档、测试与可离线验证的 sample 数据。
+- `data/processed/`、`outputs/`、`dist/`、模型权重、checkpoint、缓存文件和密钥文件属于可再生成或环境相关资产，由 `.gitignore` 统一管理。
 - `data/sample/` 保留极小样例数据，用于离线 smoke test 和单元测试。
 - 本项目只依赖开源模型、开源数据和本地评估逻辑，不依赖付费 API。
