@@ -1,0 +1,36 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Local environments and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+AGENTS.md
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Generated runtime artifacts
+outputs/
+data/processed/
+dist/
+wandb/
+*.log
+
+# Model/checkpoint artifacts
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+checkpoint-*/
+
+# Notebook/runtime checkpoints
+.ipynb_checkpoints/

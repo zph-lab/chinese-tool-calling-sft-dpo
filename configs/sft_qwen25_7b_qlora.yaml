@@ -1,0 +1,26 @@
+model_name_or_path: Qwen/Qwen2.5-7B-Instruct
+train_file: data/processed/train.jsonl
+eval_file: data/processed/dev.jsonl
+output_dir: outputs/sft_qwen25_7b_qlora
+
+max_seq_length: 2048
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 0.0002
+num_train_epochs: 2
+logging_steps: 10
+save_steps: 300
+eval_steps: 300
+
+load_in_4bit: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj

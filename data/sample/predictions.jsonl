@@ -1,0 +1,3 @@
+{"id":"sample-weather-001","tool_calls":[{"name":"get_weather","arguments":{"city":"上海","date":"明天"}}]}
+{"id":"sample-calendar-001","tool_calls":[{"name":"create_reminder","arguments":{"time":"下周一上午10点","content":"给王经理发项目周报"}}]}
+{"id":"sample-irrelevant-001","tool_calls":[],"final":"LoRA 通过冻结基座模型权重，只训练低秩适配矩阵来降低微调成本。"}

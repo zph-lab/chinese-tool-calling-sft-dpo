@@ -1,0 +1,9 @@
+[project]
+name = "toolft"
+version = "0.1.0"
+description = "Chinese tool-calling fine-tuning pipeline with SFT, DPO, and executable evaluation."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = [".", "src"]
+testpaths = ["tests"]
