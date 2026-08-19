@@ -141,21 +141,23 @@ outputs/kaggle_metrics.json      评估指标
 
 ## 已验证结果
 
-项目已完成本地样例验证、Kaggle SFT 训练评估与 SFT + DPO 全链路 smoke 验证。不同运行档位承担不同目标：本地样例用于保证数据与评估逻辑可复现，Kaggle SFT 用于验证正式训练链路，SFT + DPO smoke 用于验证偏好优化阶段的稳定性与后续可扩展空间。
+项目已完成本地样例验证、Kaggle SFT 训练评估、SFT + DPO 全链路 smoke 验证，以及 300 条固定测试集的正式质量评估。不同运行档位承担不同目标：本地样例用于保证数据与评估逻辑可复现，Kaggle SFT 用于验证正式训练链路，SFT + DPO smoke 用于验证偏好优化阶段的稳定性，固定测试集用于观察模型质量和后续优化空间。
 
 | 运行档位 | 配置 | 评估规模 | 验证重点 |
 | --- | --- | ---: | --- |
 | 本地 sample | `--use-sample` + pytest | 极小离线样例 | 数据转换、JSON 解析、指标计算和 DPO 样本构造 |
 | Kaggle SFT-only | `--profile p100 --sample-first --max-samples 2000 --skip-dpo` | 400 条预测 | 3B QLoRA SFT 训练、推理和评估端到端完成 |
 | Kaggle SFT + DPO smoke | `--profile smoke3b --max-samples 800 --no-augment --dpo-max-pairs 1200` | 80 条评估样例 | SFT、DPO、推理、schema-aware 评估全流程连通 |
+| 固定测试集质量评估 | Kaggle 训练产物 + `outputs/predictions_kaggle.jsonl` | 300 条测试样例 | 在固定样本上评估 JSON 合法性、工具选择、参数匹配和完整调用质量 |
 
 已完成的 Kaggle SFT-only 正式训练评估产生了 400 条预测并写入 `outputs/kaggle_metrics.json`。该轮结果验证了训练、adapter 保存、推理和指标产出的完整链路，同时暴露出初始 SFT 后仍需继续优化的方向：输出格式约束、工具调用结构稳定性和参数精确匹配。
 
-| 运行 | `json_valid` | `tool_name_exact` | `full_match` | 说明 |
-| --- | ---: | ---: | ---: | --- |
-| Kaggle SFT-only | `~0.0750` | `~0.0717` | `~0.0475` | 首轮正式训练链路完成，用于建立可复现基线 |
+| 运行 | 样例数 | `json_valid` | `tool_name_exact` | `arguments_f1` | `arguments_em` | `executable_success` | `full_match` | 说明 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Kaggle SFT-only | 400 | `~0.0750` | `~0.0717` | - | - | - | `~0.0475` | 首轮正式训练链路完成，用于建立可复现基线 |
+| 固定测试集正式评估 | 300 | `0.9867` | `0.8717` | `0.7307` | `0.6536` | `0.9833` | `0.6033` | 在 300 条测试样例上验证模型具备稳定 JSON 输出、较高工具选择准确率和可执行调用能力 |
 
-在完成 prompt、解析兼容和 DPO 训练稳定性修正后，快速 SFT + DPO smoke 路线得到如下 schema-aware 评估结果：
+在完成 prompt、解析兼容和 DPO 训练稳定性修正后，快速 SFT + DPO smoke 路线也得到如下 schema-aware 评估结果：
 
 | 指标 | 数值 |
 | --- | ---: |
@@ -167,7 +169,7 @@ outputs/kaggle_metrics.json      评估指标
 | `arguments_em` | `0.3979` |
 | `full_match` | `0.3625` |
 
-上述结果表明项目已经具备可复现训练、可执行评估和偏好优化闭环。后续质量提升应使用固定 300 或 500 条测试集，对 base、SFT、SFT + DPO 使用同一测试文件做横向比较，并结合失败样例继续优化 prompt、数据配比、hard-negative 构造和训练超参数。
+上述结果表明项目已经具备可复现训练、可执行评估和偏好优化闭环。300 条正式评估结果可以作为当前质量基线；后续可继续扩展到 500 条固定测试集，对 base、SFT、SFT + DPO 使用同一测试文件做横向比较，并结合失败样例继续优化 prompt、数据配比、hard-negative 构造和训练超参数。
 
 ## 版本控制说明
 
